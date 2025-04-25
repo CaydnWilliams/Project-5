@@ -1,6 +1,7 @@
 import java.awt.FlowLayout;
 import java.io.File;
 import javax.swing.*;
+import org.openstreetmap.gui.jmapviewer.JMapViewer;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -21,7 +22,7 @@ public class Driver {
     	// Set up frame, include your name in the title
     	JFrame frame = new JFrame();
     	frame.setTitle("Project 5 - Caydn Williams");
-    	frame.setSize(500,500);
+    	frame.setSize(900,900);
     	frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     	frame.setVisible(true);
         
@@ -39,15 +40,22 @@ public class Driver {
         
     	
         // CheckBox to enable/disable stops
+        JCheckBox checkbox = new JCheckBox();
+        panel.add(checkbox);
+        checkbox.setText("Include Stops");
+        checkbox.setVisible(true);
         
     	
         // ComboBox to pick animation time
-        
+        String[] animationTimes = {"Animation Times", "15", "30", "60"};
+        JComboBox comboBox = new JComboBox<>(animationTimes);
+        panel.add(comboBox);
+        comboBox.setVisible(true);
     	
         // Add all to top panel
         
-        
         // Set up mapViewer
+        JMapViewer map = new JMapViewer();
         
         
         // Add listeners for GUI components
