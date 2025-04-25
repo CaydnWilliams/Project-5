@@ -1,62 +1,78 @@
 import java.awt.FlowLayout;
-import java.io.File;
 import javax.swing.*;
+import java.awt.*;
+import org.openstreetmap.gui.jmapviewer.Coordinate;
 import org.openstreetmap.gui.jmapviewer.JMapViewer;
+import org.openstreetmap.gui.jmapviewer.OsmTileLoader;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 
-public class Driver {
+
+public class Driver extends TripPoint {
 	
 	// Declare class data
-	
+    public ArrayList<TripPoint> points = new ArrayList<TripPoint>();
+    public static ArrayList<TripPoint> stopPoints = new ArrayList<TripPoint>();
+    public static ArrayList<TripPoint> movingPoints = new ArrayList<TripPoint>();
 
     public static void main(String[] args) throws FileNotFoundException, IOException {
+    	System.setProperty("http.agent", "Project5 - CaydnWilliams/1.0 (caydn.o.williams-1@ou.edu)");
 
     	// Read file and call stop detection
     	TripPoint.readFile("triplog.csv");
-    	TripPoint.h1StopDetection();
     	TripPoint.h2StopDetection();
+    	movingPoints.addAll(getMovingTrip());
+    	stopPoints.addAll(stopPoints);
+    	
      
     	
     	// Set up frame, include your name in the title
     	JFrame frame = new JFrame();
     	frame.setTitle("Project 5 - Caydn Williams");
-    	frame.setSize(900,900);
+    	frame.setSize(1300,700);
     	frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     	frame.setVisible(true);
         
         // Set up Panel for input selections
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        JPanel panel = new JPanel();
         frame.add(panel);
         panel.setVisible(true);
+        panel.setLayout(new FlowLayout());
     	
         // Play Button
         JButton playButton = new JButton();
         playButton.setText("Play");
         panel.add(playButton);
-        playButton.setVisible(true);
-        
+ 
         
     	
         // CheckBox to enable/disable stops
         JCheckBox checkbox = new JCheckBox();
         panel.add(checkbox);
         checkbox.setText("Include Stops");
-        checkbox.setVisible(true);
+        
         
     	
         // ComboBox to pick animation time
         String[] animationTimes = {"Animation Times", "15", "30", "60"};
-        JComboBox comboBox = new JComboBox<>(animationTimes);
+        JComboBox<String> comboBox = new JComboBox<>(animationTimes);
         panel.add(comboBox);
-        comboBox.setVisible(true);
+        frame.setVisible(true);
+           
     	
         // Add all to top panel
+        frame.add(panel, BorderLayout.NORTH);
         
+     
         // Set up mapViewer
         JMapViewer map = new JMapViewer();
-        
+        map.setTileLoader(new OsmTileLoader(map));
+        map.setDisplayPosition(new Coordinate(35.2, -97.4), 10);
+        frame.add(map, BorderLayout.CENTER);
+        frame.setVisible(true);
+       
         
         // Add listeners for GUI components
         
