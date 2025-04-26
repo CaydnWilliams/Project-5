@@ -22,14 +22,17 @@ public class Driver extends TripPoint {
     public ArrayList<TripPoint> points = new ArrayList<TripPoint>();
     public static ArrayList<TripPoint> stopPoints = new ArrayList<TripPoint>();
     public static ArrayList<TripPoint> movingPoints = new ArrayList<TripPoint>();
+    private static boolean animationPlaying = false;
 
     public static void main(String[] args) throws FileNotFoundException, IOException {
     	System.setProperty("http.agent", "Project5 - CaydnWilliams/1.0 (caydn.o.williams-1@ou.edu)");
+    	
 
     	// Read file and call stop detection
     	TripPoint.readFile("triplog.csv");
     	TripPoint.h2StopDetection();
     	movingPoints.addAll(getMovingTrip());
+    	
     	
     	
      
@@ -78,9 +81,7 @@ public class Driver extends TripPoint {
        
         frame.add(map, BorderLayout.CENTER);
         
-        for (TripPoint point : movingPoints) {
-        	map.addMapMarker(new org.openstreetmap.gui.jmapviewer.MapMarkerDot(Color.BLUE, point.getLat(), point.getLon()));
-        }
+        
         frame.setVisible(true);
         
         
@@ -91,10 +92,42 @@ public class Driver extends TripPoint {
     			{
     			public void actionPerformed(ActionEvent e) 
     			      {
-    				playButton.setBackground(Color.GREEN);
-    				
+    			
+					if(!animationPlaying) {
+					animationPlaying = true;
+    				if(!checkbox.isSelected()) {
+    					for (TripPoint point : movingPoints) {
+    			        	map.addMapMarker(new org.openstreetmap.gui.jmapviewer.MapMarkerDot(Color.BLUE, point.getLat(), point.getLon()));
+    						playButton.setText("Reset");
+    						playButton.setBackground(Color.GREEN);
+    					}
+    				}
+    				else { 
+    				animationPlaying = false;
+    	            playButton.setText("Play");
+    	            playButton.setBackground(null); // Reset background color
+    	   
+    				}
+    			
+    			      }
     			      }
     			});
+        playButton.addActionListener(new ActionListener()
+        		{
+        	public void actionPerformed(ActionEvent c) {
+        		if(!animationPlaying) {
+        			if(checkbox.isSelected()) {
+        				map.addMapMarker(new IconMarker(new Coordinate(movingPoints.get(0).getLat(),movingPoints.get(0).getLon()), raccoon));
+    					for (TripPoint point : stopPoints) {
+    			        	map.addMapMarker(new org.openstreetmap.gui.jmapviewer.MapMarkerDot(Color.BLUE, point.getLat(), point.getLon()));
+    			        }
+        				}
+        			}
+        		
+        	}
+        	
+        	
+        		});
 
         // Set the map center and zoom level
         map.setDisplayPosition(new Coordinate(35.2, -106.4), 6);
