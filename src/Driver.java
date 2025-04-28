@@ -3,12 +3,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-
 import org.openstreetmap.gui.jmapviewer.Coordinate;
 import org.openstreetmap.gui.jmapviewer.JMapViewer;
 import org.openstreetmap.gui.jmapviewer.OsmTileLoader;
-import org.openstreetmap.gui.jmapviewer.interfaces.MapMarker;
-
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -26,19 +23,26 @@ public class Driver extends TripPoint {
     private static boolean animationPlaying = false;
     private static JMapViewer map = new JMapViewer();
     private static Timer timer;
+    private static LineDrawing lineDrawing = new LineDrawing();
     private static int index = 0;
+    private static Coordinate lastCoordinate = null;
 
     static class LineDrawing extends JPanel {
+        private static final BasicStroke PATH_STROKE = new BasicStroke(3.0f);
         @Override
         protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            g.setColor(Color.RED);
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setColor(new Color(0, 0, 0, 0)); // Transparent black
+            g2.fillRect(0, 0, getWidth(), getHeight()); // Fill the drawing area
+
+            g2.setColor(Color.RED);
+            g2.setStroke(PATH_STROKE);
             for (int i = 0; i < markerPath.size() - 1; i += 2) {
                 if (i + 1 < markerPath.size()) {
                     Point p1 = map.getMapPosition(markerPath.get(i));
                     Point p2 = map.getMapPosition(markerPath.get(i + 1));
                     if (p1 != null && p2 != null) {
-                        g.drawLine(p1.x, p1.y, p2.x, p2.y);
+                        g2.drawLine(p1.x, p1.y, p2.x, p2.y);
                     }
                 }
             }
@@ -86,6 +90,9 @@ public class Driver extends TripPoint {
 
         // Set up mapViewer
         map.setTileLoader(new OsmTileLoader(map));
+        map.add(lineDrawing);
+        lineDrawing.setBounds(0, 0, frame.getWidth(), frame.getHeight());
+        lineDrawing.setOpaque(false);
         frame.add(map, BorderLayout.CENTER);
         frame.setVisible(true);
 
@@ -98,6 +105,7 @@ public class Driver extends TripPoint {
                 if (!movingPoints.isEmpty()) {
                     raccoonMarker = new IconMarker(new Coordinate(movingPoints.get(0).getLat(), movingPoints.get(0).getLon()), raccoon);
                     map.addMapMarker(raccoonMarker);
+                    markerPath.add(raccoonMarker.getCoordinate());
                     markerPath.add(raccoonMarker.getCoordinate());
                 }
             }
@@ -115,43 +123,56 @@ public class Driver extends TripPoint {
                 animationPlaying = !animationPlaying;
                 if (animationPlaying) {
                     playButton.setText("Stop");
+                    markerPath.clear();
+                    if(!movingPoints.isEmpty() && raccoonMarker != null) {
+                    	markerPath.add(raccoonMarker.getCoordinate());
+                    	markerPath.add(raccoonMarker.getCoordinate());
+                    }
+                    lastCoordinate = null;
                     timer.start();
                 } else {
                     playButton.setText("Play");
                     animationPlaying = false;
                     index = 0;
                     timer.stop();
-                    raccoonMarker.setCoordinate(new Coordinate(movingPoints.get(0).getLat(),movingPoints.get(0).getLon()));
-                    map.repaint();
+                    markerPath.clear();
+                    lineDrawing.repaint();
+                    lastCoordinate = null;
+                    if (!movingPoints.isEmpty() && raccoonMarker != null) {
+                        raccoonMarker.setCoordinate(new Coordinate(movingPoints.get(0).getLat(),movingPoints.get(0).getLon()));
+                        map.repaint(); // Repaint map to reset marker
+                    }
                 }
             }
+            
         });
 
         // Set the map center and zoom level
         map.setDisplayPosition(new Coordinate(35.2, -106.4), 6);
 
         // Animate the trip based on selections from the GUI components
+        
         timer = new Timer(10, new ActionListener() {
             ArrayList<TripPoint> drawPoints = movingPoints;
-            Coordinate lastCoordinate = null;
 
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (animationPlaying && index < drawPoints.size()) {
                     TripPoint current = drawPoints.get(index);
                     Coordinate currentCoordinate = new Coordinate(current.getLat(), current.getLon());
-                    raccoonMarker.setCoordinate(currentCoordinate);
-                    map.repaint();
+                    if (raccoonMarker != null) {
+                        raccoonMarker.setCoordinate(currentCoordinate);
+                        map.repaint();
+                    }
                     if (lastCoordinate != null) {
                         markerPath.add(lastCoordinate);
                         markerPath.add(currentCoordinate);
                     }
                     lastCoordinate = currentCoordinate;
-                }
 
-                LineDrawing lineDrawing = new LineDrawing();
                 lineDrawing.repaint();
                 index++;
+                }
             }
         });
         if(timer.isRunning()) {
