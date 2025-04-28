@@ -134,7 +134,7 @@ public class Driver extends TripPoint {
 					} else if (selected.equals("60")) {
 						timerTime = 95;
 					} else if (selected.equals("90")) {
-						timerTime = 160;
+						timerTime = 157;
 					} else {
 						timerTime = 10; // Default if "Animation Times" is selected
 					}
@@ -167,11 +167,21 @@ public class Driver extends TripPoint {
 
 								lineDrawing.repaint();
 								index++;
-							} else {
-								if (animationPlaying) {
-									animationPlaying = false;
-									playButton.setText("Play");
-								}
+							}  else {
+                                // Animation completed
+                                animationPlaying = false;
+                                playButton.setText("Play");
+                                index = 0; // Reset index for the next play
+                                markerPath.clear(); // Clear the path
+                                
+                                lastCoordinate = null; // Reset lastCoordinate
+                                if (!movingPoints.isEmpty() && raccoonMarker != null) {
+                                    raccoonMarker.setCoordinate(new Coordinate(movingPoints.get(0).getLat(), movingPoints.get(0).getLon()));
+                                    map.repaint(); // Reset marker position
+                                }
+                                if (timer != null && timer.isRunning()) {
+                                    timer.stop();
+                                }
 							}
 						}
 					});
@@ -181,7 +191,9 @@ public class Driver extends TripPoint {
 					playButton.setText("Play");
 					animationPlaying = false;
 					index = 0;
-					timer.stop();
+					if (timer != null && timer.isRunning()) {
+						timer.stop();
+					}
 					markerPath.clear();
 					lineDrawing.repaint();
 					lastCoordinate = null;
