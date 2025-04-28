@@ -27,7 +27,7 @@ public class Driver extends TripPoint {
 	private static int index = 0;
 	private static Coordinate lastCoordinate = null;
 	private static int timerTime;
-	
+
 
 	static class LineDrawing extends JPanel {
 		private static final BasicStroke PATH_STROKE = new BasicStroke(3.0f);
@@ -97,7 +97,7 @@ public class Driver extends TripPoint {
 		lineDrawing.setOpaque(false);
 		frame.add(map, BorderLayout.CENTER);
 		frame.setVisible(true);
-		
+
 		try {
 			raccoon = ImageIO.read(new File("raccoon.png"));
 			if (raccoon == null) {
@@ -116,88 +116,81 @@ public class Driver extends TripPoint {
 		}
 		map.addMapMarker(raccoonMarker);
 
-		// Add listeners for GUI components
-		
-		
-
 		// Set the map center and zoom level
 		map.setDisplayPosition(new Coordinate(35.2, -106.4), 6);
 
 		// Animate the trip based on selections from the GUI components
 		playButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                animationPlaying = !animationPlaying;
-                String selected = comboBox.getSelectedItem().toString();
+			public void actionPerformed(ActionEvent e) {
+				animationPlaying = !animationPlaying;
+				String selected = comboBox.getSelectedItem().toString();
 
-                if (animationPlaying) {
-                    playButton.setText("Stop");
-                    if (selected.equals("15")) {
-                        timerTime = 16; // Convert to milliseconds per frame
-                    } else if (selected.equals("30")) {
-                        timerTime = 32;
-                    } else if (selected.equals("60")) {
-                        timerTime = 64;
-                    } else if (selected.equals("90")) {
-                        timerTime = 84;
-                    } else {
-                        timerTime = 10; // Default if "Animation Times" is selected
-                    }
+				if (animationPlaying) {
+					playButton.setText("Stop");
+					if (selected.equals("15")) {
+						timerTime = 16; // Convert to milliseconds per frame
+					} else if (selected.equals("30")) {
+						timerTime = 46;
+					} else if (selected.equals("60")) {
+						timerTime = 95;
+					} else if (selected.equals("90")) {
+						timerTime = 160;
+					} else {
+						timerTime = 10; // Default if "Animation Times" is selected
+					}
 
-                    markerPath.clear();
-                    if (!movingPoints.isEmpty() && raccoonMarker != null) {
-                        markerPath.add(raccoonMarker.getCoordinate());
-                        markerPath.add(raccoonMarker.getCoordinate());
-                    }
-                    lastCoordinate = null;
+					markerPath.clear();
+					if (!movingPoints.isEmpty() && raccoonMarker != null) {
+						markerPath.add(raccoonMarker.getCoordinate());
+						markerPath.add(raccoonMarker.getCoordinate());
+					}
+					lastCoordinate = null;
 
-                    // Create a new Timer with the updated timerTime
-                    timer = new Timer(timerTime, new ActionListener() {
-                        ArrayList<TripPoint> drawPoints = movingPoints;
+					// Create a new Timer with the updated timerTime
+					timer = new Timer(timerTime, new ActionListener() {
+						ArrayList<TripPoint> drawPoints = movingPoints;
 
-                        @Override
-                        public void actionPerformed(ActionEvent e) {
-                            if (animationPlaying && index < drawPoints.size()) {
-                                TripPoint current = drawPoints.get(index);
-                                Coordinate currentCoordinate = new Coordinate(current.getLat(), current.getLon());
-                                if (raccoonMarker != null) {
-                                    raccoonMarker.setCoordinate(currentCoordinate);
-                                    map.repaint();
-                                }
-                                if (lastCoordinate != null) {
-                                    markerPath.add(lastCoordinate);
-                                    markerPath.add(currentCoordinate);
-                                }
-                                lastCoordinate = currentCoordinate;
+						@Override
+						public void actionPerformed(ActionEvent e) {
+							if (animationPlaying && index < drawPoints.size()) {
+								TripPoint current = drawPoints.get(index);
+								Coordinate currentCoordinate = new Coordinate(current.getLat(), current.getLon());
+								if (raccoonMarker != null) {
+									raccoonMarker.setCoordinate(currentCoordinate);
+									map.repaint();
+								}
+								if (lastCoordinate != null) {
+									markerPath.add(lastCoordinate);
+									markerPath.add(currentCoordinate);
+								}
+								lastCoordinate = currentCoordinate;
 
-                                lineDrawing.repaint();
-                                index++;
-                            } else {
-                                if (animationPlaying) {
-                                    animationPlaying = false;
-                                    playButton.setText("Play");
-                                }
-                            }
-                        }
-                    });
-                    timer.start();
+								lineDrawing.repaint();
+								index++;
+							} else {
+								if (animationPlaying) {
+									animationPlaying = false;
+									playButton.setText("Play");
+								}
+							}
+						}
+					});
+					timer.start();
 
-                } else {
-                    playButton.setText("Play");
-                    animationPlaying = false;
-                    index = 0;
-                    if (timer != null && timer.isRunning()) {
-                        timer.stop();
-                    }
-                    markerPath.clear();
-                    lineDrawing.repaint();
-                    lastCoordinate = null;
-                    if (!movingPoints.isEmpty() && raccoonMarker != null) {
-                        raccoonMarker.setCoordinate(new Coordinate(movingPoints.get(0).getLat(), movingPoints.get(0).getLon()));
-                        map.repaint();
-                    }
-                }
-            }
-        });
+				} else {
+					playButton.setText("Play");
+					animationPlaying = false;
+					index = 0;
+					timer.stop();
+					markerPath.clear();
+					lineDrawing.repaint();
+					lastCoordinate = null;
+					if (!movingPoints.isEmpty() && raccoonMarker != null) {
+						raccoonMarker.setCoordinate(new Coordinate(movingPoints.get(0).getLat(),movingPoints.get(0).getLon()));
+						map.repaint();
+					}
+				}
+			}
+		});
 	}
-
 }
