@@ -168,16 +168,15 @@ public class Driver extends TripPoint {
 								lineDrawing.repaint();
 								index++;
 							}  else {
-                                // Animation completed
                                 animationPlaying = false;
                                 playButton.setText("Play");
-                                index = 0; // Reset index for the next play
-                                markerPath.clear(); // Clear the path
-                                
-                                lastCoordinate = null; // Reset lastCoordinate
+                                index = 0; 
+                                markerPath.clear(); 
+                                lineDrawing.repaint(); 
+                                lastCoordinate = null; 
                                 if (!movingPoints.isEmpty() && raccoonMarker != null) {
                                     raccoonMarker.setCoordinate(new Coordinate(movingPoints.get(0).getLat(), movingPoints.get(0).getLon()));
-                                    map.repaint(); // Reset marker position
+                                    map.repaint(); 
                                 }
                                 if (timer != null && timer.isRunning()) {
                                     timer.stop();
